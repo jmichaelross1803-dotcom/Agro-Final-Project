@@ -8,20 +8,21 @@ def pass_time(time):
         time['season'] = 0
     return time
 
+def init_player(initial_money):
+    initial_money = initial_money
+    player = {}
+    player['Money'] = initial_money
+    player['personal'] = 100
+    player['environmental'] = 100
+    player['social'] = 100
+
+
 def main():
     while True:
         print("Welcome")
         print("Press enter to begin. ")
-        initial_money = 500
-        player = {}
-        player['Money'] = initial_money
-        player['personal'] = 100
-        player['environmental'] = 100
-        player['social'] = 100
+        init_player(initial_money=500)
         seasons = ["Summer", "Fall", "Winter", "Spring"]
-        # year = 1
-        # month = 1
-        # season = 0
         time = {"year": 1,
                "month": 1,
                "season": 0}
