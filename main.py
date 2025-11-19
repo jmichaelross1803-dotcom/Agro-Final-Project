@@ -25,6 +25,24 @@ def check_loss(player):
     else:
         return False
 
+def event_selection(season, time):
+    spring_events = []
+    summer_events = []
+    fall_events = []
+    winter_events = []
+    if time['month'] == 1:
+        print("Choosing crops")
+    else:
+        if season == "Spring":
+            print(f"spring_events")
+        elif season == "Summer":
+            print(f"summer_events")
+        elif season == "Fall":
+            print(f"fall_events")
+        elif season == "Winter":
+            print(f"winter_event")
+
+        # event = random.choice(spring_events)
 
 
 def main():
@@ -37,10 +55,6 @@ def main():
         time = {"year": 1,
                "month": 1,
                "season": 0}
-        spring_events = []
-        summer_events = []
-        fall_events = []
-        winter_events = []
         #green bar raises
         #description of in-world reason why you got the farm, where it is (american south east, etc.)
         lose = False
@@ -48,13 +62,7 @@ def main():
             utils.clear_screen()
             print(f"{seasons[time['season']]}, year {time['year']}, month {time['month']}")
             print(f"Money = {player['Money']} | Personal = {player['personal']} | Environmental = {player['environmental']} | Social = {player['social']}")
-            for season in seasons:
-                if seasons[time['season']] == season:
-                    if time['month'] == 1:
-                        print("Choosing crops")
-                    else:
-                        print('random event')
-                    # event = random.choice(spring_events)
+            event_selection(season=seasons[time['season']], time=time)
             choice = input("choose a choice")
             if choice == "spend":
                 player['Money'] = 0
@@ -63,6 +71,12 @@ def main():
             lose = check_loss(player)
             time = pass_time(time)
         print('you lost!')
+        print("Play again? ")
+        play_again = input("")
+        if play_again == "y":
+            pass
+        elif play_again == "n":
+            quit()
             
 
 
