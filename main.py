@@ -1,4 +1,5 @@
 import utils
+import random
 
 def pass_time(time):
     time['month'] +=1
@@ -36,6 +37,10 @@ def main():
         time = {"year": 1,
                "month": 1,
                "season": 0}
+        spring_events = []
+        summer_events = []
+        fall_events = []
+        winter_events = []
         #green bar raises
         #description of in-world reason why you got the farm, where it is (american south east, etc.)
         lose = False
@@ -43,7 +48,13 @@ def main():
             utils.clear_screen()
             print(f"{seasons[time['season']]}, year {time['year']}, month {time['month']}")
             print(f"Money = {player['Money']} | Personal = {player['personal']} | Environmental = {player['environmental']} | Social = {player['social']}")
-            print("Which crops to plant?")
+            for season in seasons:
+                if seasons[time['season']] == season:
+                    if time['month'] == 1:
+                        print("Choosing crops")
+                    else:
+                        print('random event')
+                    # event = random.choice(spring_events)
             choice = input("choose a choice")
             if choice == "spend":
                 player['Money'] = 0
