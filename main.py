@@ -1,3 +1,5 @@
+import utils
+
 def pass_time(time):
     time['month'] +=1
     if time['month'] > 3:
@@ -17,7 +19,7 @@ def init_player(initial_money):
     return player
 
 def check_loss(player):
-    if player['Money'] or player['personal'] or player['environmental'] or player['social'] == 0:
+    if player['Money'] == 0 or player['personal'] == 0 or player['environmental'] == 0 or player['social'] == 0:
         return True
     else:
         return False
@@ -28,6 +30,7 @@ def main():
     while True:
         print("Welcome")
         print("Press enter to begin. ")
+        input("")
         player = init_player(initial_money=500)
         seasons = ["Summer", "Fall", "Winter", "Spring"]
         time = {"year": 1,
@@ -37,12 +40,19 @@ def main():
         #description of in-world reason why you got the farm, where it is (american south east, etc.)
         lose = False
         while lose == False:
+            utils.clear_screen()
             print(f"{seasons[time['season']]}, year {time['year']}, month {time['month']}")
+            print(f"Money = {player['Money']} | Personal = {player['personal']} | Environmental = {player['environmental']} | Social = {player['social']}")
             print("Which crops to plant?")
             choice = input("choose a choice")
+            if choice == "spend":
+                player['Money'] = 0
+                print('spent all your money')
             print("result of choice")
             lose = check_loss(player)
-            pass_time(time)
+            time = pass_time(time)
+        print('you lost!')
+            
 
 
 main()
