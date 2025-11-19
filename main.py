@@ -9,19 +9,19 @@ def pass_time(time):
     return time
 
 def init_player(initial_money):
-    initial_money = initial_money
     player = {}
     player['Money'] = initial_money
     player['personal'] = 100
     player['environmental'] = 100
     player['social'] = 100
+    return player
 
 
 def main():
     while True:
         print("Welcome")
         print("Press enter to begin. ")
-        init_player(initial_money=500)
+        player = init_player(initial_money=500)
         seasons = ["Summer", "Fall", "Winter", "Spring"]
         time = {"year": 1,
                "month": 1,
@@ -34,6 +34,7 @@ def main():
             print("Which crops to plant?")
             choice = input("choose a choice")
             print("result of choice")
+            if 
             pass_time(time)
 
             #if choice a print a if choice b print b
