@@ -16,6 +16,13 @@ def init_player(initial_money):
     player['social'] = 100
     return player
 
+def check_loss(player):
+    if player['Money'] or player['personal'] or player['environmental'] or player['social'] == 0:
+        return True
+    else:
+        return False
+
+
 
 def main():
     while True:
@@ -34,9 +41,8 @@ def main():
             print("Which crops to plant?")
             choice = input("choose a choice")
             print("result of choice")
-            if 
+            lose = check_loss(player)
             pass_time(time)
 
-            #if choice a print a if choice b print b
 
 main()
