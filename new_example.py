@@ -178,6 +178,9 @@ class FarmGame:
                 ]
             }
         }
+        
+        # Start with the first event immediately
+        self.advance_month()
     
     def advance_month(self):
         if self.game_over or self.game_won:
@@ -349,7 +352,7 @@ class FarmGame:
             result_text = text_font.render(self.event_result, True, BLACK)
             screen.blit(result_text, (SCREEN_WIDTH // 2 - result_text.get_width() // 2, 350))
             
-            continue_text = text_font.render("Press SPACE to continue", True, BLACK)
+            continue_text = text_font.render("Press SPACE to continue to next month", True, BLACK)
             screen.blit(continue_text, (SCREEN_WIDTH // 2 - continue_text.get_width() // 2, 390))
         
         # Draw game over or win screen
