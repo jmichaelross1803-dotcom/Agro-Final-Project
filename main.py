@@ -1,5 +1,6 @@
 import utils
 import random
+import pygame
 
 def pass_time(time):
     time['month'] +=1
@@ -77,7 +78,6 @@ def main():
             pass
         elif play_again == "n":
             quit()
-            
-
+        
 
 main()
