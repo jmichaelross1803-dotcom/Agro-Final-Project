@@ -7,10 +7,12 @@ from pygame.locals import *
 # Initialize pygame
 pygame.init()
 
-# Constants
-SCREEN_WIDTH = 900
-SCREEN_HEIGHT = 700
+# Higher resolution
+SCREEN_WIDTH = 1200
+SCREEN_HEIGHT = 800
 FPS = 60
+
+# Colors
 WHITE = (255, 255, 255)
 BLACK = (0, 0, 0)
 GREEN = (100, 200, 100)
@@ -23,26 +25,37 @@ DARK_GREEN = (0, 100, 0)
 LIGHT_GREEN = (200, 230, 200)
 DARK_BROWN = (101, 67, 33)
 LIGHT_BLUE = (200, 220, 255)
+GOLD = (255, 215, 0)
 
-# Set up the display
+# Set up the display with higher resolution
 screen = pygame.display.set_mode((SCREEN_WIDTH, SCREEN_HEIGHT))
 pygame.display.set_caption('Farming Simulator')
 clock = pygame.time.Clock()
 
-# Fonts
-title_font = pygame.font.SysFont('Arial', 52, bold=True)
-header_font = pygame.font.SysFont('Arial', 36, bold=True)
-text_font = pygame.font.SysFont('Arial', 26)
-small_font = pygame.font.SysFont('Arial', 20)
-choice_font = pygame.font.SysFont('Arial', 22)
+# Try to load video game style fonts, fall back to system fonts if not available
+try:
+    title_font = pygame.font.Font(None, 72)  # Larger title
+    header_font = pygame.font.Font(None, 48)
+    text_font = pygame.font.Font(None, 32)
+    small_font = pygame.font.Font(None, 28)
+    choice_font = pygame.font.Font(None, 30)
+    resource_font = pygame.font.Font(None, 36)
+except:
+    # Fallback to system fonts
+    title_font = pygame.font.SysFont('arial', 72, bold=True)
+    header_font = pygame.font.SysFont('arial', 48, bold=True)
+    text_font = pygame.font.SysFont('arial', 32)
+    small_font = pygame.font.SysFont('arial', 28)
+    choice_font = pygame.font.SysFont('arial', 30)
+    resource_font = pygame.font.SysFont('arial', 36, bold=True)
 
 class FarmGame:
     def __init__(self):
         self.reset_game()
         
     def reset_game(self):
-        # Game state
-        self.current_month = 0
+        # Game state - Start at Month 1
+        self.current_month = 1  # Changed from 0 to 1
         self.current_year = 1
         self.game_over = False
         self.game_won = False
@@ -142,9 +155,9 @@ class FarmGame:
             }
         ]
         
-        # Special events for certain months
+        # Special events for certain months (adjusted for starting at month 1)
         self.special_events = {
-            2: {  # Spring planting
+            3: {  # Spring planting (March)
                 "name": "Spring Planting",
                 "description": "It's time to plant your spring crops. What will you focus on?",
                 "choices": [
@@ -153,7 +166,7 @@ class FarmGame:
                     {"text": "Focus on soil health", "effect": {"economy": 0, "environment": 15, "crops": 20}}
                 ]
             },
-            5: {  # Summer harvest
+            6: {  # Summer harvest (June)
                 "name": "Summer Harvest",
                 "description": "Your summer crops are ready for harvest. How will you proceed?",
                 "choices": [
@@ -162,7 +175,7 @@ class FarmGame:
                     {"text": "Leave some for biodiversity", "effect": {"economy": 5, "environment": 10, "crops": 40}}
                 ]
             },
-            8: {  # Autumn preparation
+            9: {  # Autumn preparation (September)
                 "name": "Autumn Preparation",
                 "description": "Autumn is here. Time to prepare for the colder months ahead.",
                 "choices": [
@@ -171,7 +184,7 @@ class FarmGame:
                     {"text": "Prepare for winter crops", "effect": {"economy": -8, "environment": 5, "crops": 10}}
                 ]
             },
-            11: {  # Winter planning
+            12: {  # Winter planning (December)
                 "name": "Winter Planning",
                 "description": "Winter is a time for planning next year's strategy.",
                 "choices": [
@@ -189,10 +202,12 @@ class FarmGame:
         if self.game_over or self.game_won:
             return
             
-        self.current_month += 1
-        if self.current_month >= 12:
-            self.current_month = 0
-            self.current_year += 1
+        # Don't increment month on first call since we start at month 1
+        if self.current_event is not None:
+            self.current_month += 1
+            if self.current_month > 12:
+                self.current_month = 1
+                self.current_year += 1
             
         # Generate monthly income and expenses
         self.money += 50 + (self.economy // 5)
@@ -264,117 +279,125 @@ class FarmGame:
         screen.fill(LIGHT_GREEN)
         
         # Draw header with title and time
-        pygame.draw.rect(screen, DARK_GREEN, (0, 0, SCREEN_WIDTH, 100))
-        pygame.draw.rect(screen, WHITE, (0, 100, SCREEN_WIDTH, 60))
+        pygame.draw.rect(screen, DARK_GREEN, (0, 0, SCREEN_WIDTH, 120))
+        pygame.draw.rect(screen, WHITE, (0, 120, SCREEN_WIDTH, 70))
         
-        # Title
-        title_text = title_font.render("Farming Simulator", True, WHITE)
+        # Title with shadow effect for video game look
+        title_text = title_font.render("FARMING SIMULATOR", True, GOLD)
+        title_shadow = title_font.render("FARMING SIMULATOR", True, BLACK)
+        screen.blit(title_shadow, (SCREEN_WIDTH // 2 - title_shadow.get_width() // 2 + 3, 33))
         screen.blit(title_text, (SCREEN_WIDTH // 2 - title_text.get_width() // 2, 30))
         
         # Time and season
-        season = self.seasons[self.current_month // 3]
-        time_text = header_font.render(f"Year {self.current_year}, {season} (Month {self.current_month + 1})", True, DARK_GREEN)
-        screen.blit(time_text, (SCREEN_WIDTH // 2 - time_text.get_width() // 2, 110))
+        season = self.seasons[(self.current_month - 1) // 3]  # Adjusted for month starting at 1
+        month_names = ["", "January", "February", "March", "April", "May", "June", 
+                      "July", "August", "September", "October", "November", "December"]
+        time_text = header_font.render(f"Year {self.current_year}, {season} - {month_names[self.current_month]}", True, DARK_GREEN)
+        screen.blit(time_text, (SCREEN_WIDTH // 2 - time_text.get_width() // 2, 130))
         
         # Main content area
-        content_y = 170
+        content_y = 200
         
         # Draw stats panel
-        stats_panel = pygame.Rect(50, content_y, 800, 120)
+        stats_panel = pygame.Rect(80, content_y, SCREEN_WIDTH - 160, 140)
         pygame.draw.rect(screen, WHITE, stats_panel, 0, 15)
-        pygame.draw.rect(screen, DARK_BROWN, stats_panel, 3, 15)
+        pygame.draw.rect(screen, DARK_BROWN, stats_panel, 4, 15)
         
         # Draw stats with better spacing
-        stats_y = content_y + 20
-        stat_height = 25
-        stat_width = 300
+        stats_y = content_y + 25
+        stat_height = 30
+        stat_width = 350
         
         # Economy
-        pygame.draw.rect(screen, (200, 200, 200), (100, stats_y, stat_width, stat_height), 0, 5)
-        pygame.draw.rect(screen, RED, (100, stats_y, int(stat_width * self.economy / 100), stat_height), 0, 5)
-        pygame.draw.rect(screen, BLACK, (100, stats_y, stat_width, stat_height), 1, 5)
-        economy_text = small_font.render(f"Economy: {self.economy}/100", True, BLACK)
-        screen.blit(economy_text, (110, stats_y + 3))
+        pygame.draw.rect(screen, (200, 200, 200), (120, stats_y, stat_width, stat_height), 0, 5)
+        pygame.draw.rect(screen, RED, (120, stats_y, int(stat_width * self.economy / 100), stat_height), 0, 5)
+        pygame.draw.rect(screen, BLACK, (120, stats_y, stat_width, stat_height), 2, 5)
+        economy_text = small_font.render(f"ECONOMY: {self.economy}/100", True, BLACK)
+        screen.blit(economy_text, (130, stats_y + 5))
         
         # Health
-        pygame.draw.rect(screen, (200, 200, 200), (100, stats_y + 35, stat_width, stat_height), 0, 5)
-        pygame.draw.rect(screen, GREEN, (100, stats_y + 35, int(stat_width * self.health / 100), stat_height), 0, 5)
-        pygame.draw.rect(screen, BLACK, (100, stats_y + 35, stat_width, stat_height), 1, 5)
-        health_text = small_font.render(f"Health: {self.health}/100", True, BLACK)
-        screen.blit(health_text, (110, stats_y + 38))
+        pygame.draw.rect(screen, (200, 200, 200), (120, stats_y + 45, stat_width, stat_height), 0, 5)
+        pygame.draw.rect(screen, GREEN, (120, stats_y + 45, int(stat_width * self.health / 100), stat_height), 0, 5)
+        pygame.draw.rect(screen, BLACK, (120, stats_y + 45, stat_width, stat_height), 2, 5)
+        health_text = small_font.render(f"HEALTH: {self.health}/100", True, BLACK)
+        screen.blit(health_text, (130, stats_y + 50))
         
         # Environment
-        pygame.draw.rect(screen, (200, 200, 200), (100, stats_y + 70, stat_width, stat_height), 0, 5)
-        pygame.draw.rect(screen, BLUE, (100, stats_y + 70, int(stat_width * self.environment / 100), stat_height), 0, 5)
-        pygame.draw.rect(screen, BLACK, (100, stats_y + 70, stat_width, stat_height), 1, 5)
-        environment_text = small_font.render(f"Environment: {self.environment}/100", True, BLACK)
-        screen.blit(environment_text, (110, stats_y + 73))
+        pygame.draw.rect(screen, (200, 200, 200), (120, stats_y + 90, stat_width, stat_height), 0, 5)
+        pygame.draw.rect(screen, BLUE, (120, stats_y + 90, int(stat_width * self.environment / 100), stat_height), 0, 5)
+        pygame.draw.rect(screen, BLACK, (120, stats_y + 90, stat_width, stat_height), 2, 5)
+        environment_text = small_font.render(f"ENVIRONMENT: {self.environment}/100", True, BLACK)
+        screen.blit(environment_text, (130, stats_y + 95))
         
         # Social
-        pygame.draw.rect(screen, (200, 200, 200), (500, stats_y, stat_width, stat_height), 0, 5)
-        pygame.draw.rect(screen, YELLOW, (500, stats_y, int(stat_width * self.social / 100), stat_height), 0, 5)
-        pygame.draw.rect(screen, BLACK, (500, stats_y, stat_width, stat_height), 1, 5)
-        social_text = small_font.render(f"Social: {self.social}/100", True, BLACK)
-        screen.blit(social_text, (510, stats_y + 3))
+        pygame.draw.rect(screen, (200, 200, 200), (600, stats_y, stat_width, stat_height), 0, 5)
+        pygame.draw.rect(screen, YELLOW, (600, stats_y, int(stat_width * self.social / 100), stat_height), 0, 5)
+        pygame.draw.rect(screen, BLACK, (600, stats_y, stat_width, stat_height), 2, 5)
+        social_text = small_font.render(f"SOCIAL: {self.social}/100", True, BLACK)
+        screen.blit(social_text, (610, stats_y + 5))
         
-        # Resources
-        resources_y = stats_y + 35
-        money_text = text_font.render(f"Money: ${self.money}", True, BLACK)
-        screen.blit(money_text, (510, resources_y))
+        # Resources - More prominent display
+        resources_panel = pygame.Rect(600, stats_y + 45, stat_width, 75)
+        pygame.draw.rect(screen, LIGHT_BROWN, resources_panel, 0, 10)
+        pygame.draw.rect(screen, DARK_BROWN, resources_panel, 2, 10)
         
-        crops_text = text_font.render(f"Crops: {self.crops} units", True, BLACK)
-        screen.blit(crops_text, (510, resources_y + 35))
+        money_text = resource_font.render(f"💰 ${self.money}", True, BLACK)
+        screen.blit(money_text, (620, stats_y + 50))
         
-        livestock_text = text_font.render(f"Livestock: {self.livestock} animals", True, BLACK)
-        screen.blit(livestock_text, (510, resources_y + 70))
+        crops_text = resource_font.render(f"🌱 {self.crops} UNITS", True, BLACK)
+        screen.blit(crops_text, (620, stats_y + 75))
+        
+        livestock_text = resource_font.render(f"🐄 {self.livestock} ANIMALS", True, BLACK)
+        screen.blit(livestock_text, (820, stats_y + 50))
         
         # Draw event or result
-        event_panel_y = content_y + 140
+        event_panel_y = content_y + 160
         
         if self.current_event:
             # Draw event panel
-            event_panel = pygame.Rect(50, event_panel_y, 800, 350)
-            pygame.draw.rect(screen, LIGHT_BLUE, event_panel, 0, 15)
-            pygame.draw.rect(screen, DARK_BROWN, event_panel, 3, 15)
+            event_panel = pygame.Rect(80, event_panel_y, SCREEN_WIDTH - 160, 400)
+            pygame.draw.rect(screen, LIGHT_BLUE, event_panel, 0, 20)
+            pygame.draw.rect(screen, DARK_BROWN, event_panel, 4, 20)
             
             event_title = header_font.render(self.current_event["name"], True, DARK_GREEN)
-            screen.blit(event_title, (SCREEN_WIDTH // 2 - event_title.get_width() // 2, event_panel_y + 20))
+            screen.blit(event_title, (SCREEN_WIDTH // 2 - event_title.get_width() // 2, event_panel_y + 25))
             
             # Event description
-            desc_lines = self.wrap_text(self.current_event["description"], text_font, 750)
+            desc_lines = self.wrap_text(self.current_event["description"], text_font, SCREEN_WIDTH - 200)
             for i, line in enumerate(desc_lines):
                 desc_text = text_font.render(line, True, BLACK)
-                screen.blit(desc_text, (80, event_panel_y + 70 + i * 35))
+                screen.blit(desc_text, (100, event_panel_y + 80 + i * 40))
             
             # Draw choices with better spacing
-            choices_start_y = event_panel_y + 70 + len(desc_lines) * 35 + 20
+            choices_start_y = event_panel_y + 80 + len(desc_lines) * 40 + 30
             
             for i, choice in enumerate(self.event_choices):
-                choice_rect = pygame.Rect(100, choices_start_y + i * 70, 700, 60)
-                pygame.draw.rect(screen, LIGHT_BROWN, choice_rect, 0, 10)
-                pygame.draw.rect(screen, DARK_BROWN, choice_rect, 2, 10)
+                choice_rect = pygame.Rect(120, choices_start_y + i * 80, SCREEN_WIDTH - 240, 70)
+                pygame.draw.rect(screen, LIGHT_BROWN, choice_rect, 0, 12)
+                pygame.draw.rect(screen, DARK_BROWN, choice_rect, 3, 12)
                 
-                # Choice number
-                choice_num = header_font.render(f"{i+1}", True, DARK_BROWN)
-                screen.blit(choice_num, (choice_rect.x + 20, choice_rect.y + choice_rect.height//2 - choice_num.get_height()//2))
+                # Choice number in a circle
+                pygame.draw.circle(screen, DARK_GREEN, (choice_rect.x + 40, choice_rect.y + choice_rect.height//2), 20)
+                choice_num = header_font.render(f"{i+1}", True, WHITE)
+                screen.blit(choice_num, (choice_rect.x + 40 - choice_num.get_width()//2, choice_rect.y + choice_rect.height//2 - choice_num.get_height()//2))
                 
                 # Choice text with wrapping
-                choice_lines = self.wrap_text(choice['text'], choice_font, 550)
+                choice_lines = self.wrap_text(choice['text'], choice_font, SCREEN_WIDTH - 320)
                 for j, line in enumerate(choice_lines):
                     choice_text = choice_font.render(line, True, BLACK)
-                    screen.blit(choice_text, (choice_rect.x + 60, choice_rect.y + 15 + j * 25))
+                    screen.blit(choice_text, (choice_rect.x + 80, choice_rect.y + 20 + j * 25))
         
         elif self.event_result:
             # Draw result panel
-            result_panel = pygame.Rect(50, event_panel_y, 800, 200)
-            pygame.draw.rect(screen, WHITE, result_panel, 0, 15)
-            pygame.draw.rect(screen, DARK_BROWN, result_panel, 3, 15)
+            result_panel = pygame.Rect(80, event_panel_y, SCREEN_WIDTH - 160, 200)
+            pygame.draw.rect(screen, WHITE, result_panel, 0, 20)
+            pygame.draw.rect(screen, DARK_BROWN, result_panel, 4, 20)
             
             result_text = text_font.render(self.event_result, True, BLACK)
-            screen.blit(result_text, (SCREEN_WIDTH // 2 - result_text.get_width() // 2, event_panel_y + 50))
+            screen.blit(result_text, (SCREEN_WIDTH // 2 - result_text.get_width() // 2, event_panel_y + 60))
             
-            continue_text = text_font.render("Press SPACE to continue to next month", True, DARK_GREEN)
-            screen.blit(continue_text, (SCREEN_WIDTH // 2 - continue_text.get_width() // 2, event_panel_y + 120))
+            continue_text = text_font.render("PRESS SPACE TO CONTINUE TO NEXT MONTH", True, DARK_GREEN)
+            screen.blit(continue_text, (SCREEN_WIDTH // 2 - continue_text.get_width() // 2, event_panel_y + 130))
         
         # Draw game over or win screen
         if self.game_over:
@@ -387,47 +410,47 @@ class FarmGame:
         overlay.fill((0, 0, 0, 200))
         screen.blit(overlay, (0, 0))
         
-        game_over_panel = pygame.Rect(150, 200, 600, 300)
-        pygame.draw.rect(screen, WHITE, game_over_panel, 0, 20)
-        pygame.draw.rect(screen, RED, game_over_panel, 4, 20)
+        game_over_panel = pygame.Rect(200, 200, 800, 350)
+        pygame.draw.rect(screen, WHITE, game_over_panel, 0, 25)
+        pygame.draw.rect(screen, RED, game_over_panel, 5, 25)
         
         game_over_text = title_font.render("GAME OVER", True, RED)
         screen.blit(game_over_text, (SCREEN_WIDTH // 2 - game_over_text.get_width() // 2, 250))
         
         if self.economy <= 0:
-            reason_text = text_font.render("Your farm went bankrupt!", True, BLACK)
+            reason_text = text_font.render("YOUR FARM WENT BANKRUPT!", True, BLACK)
         elif self.health <= 0:
-            reason_text = text_font.render("Your health deteriorated too much!", True, BLACK)
+            reason_text = text_font.render("YOUR HEALTH DETERIORATED TOO MUCH!", True, BLACK)
         elif self.environment <= 0:
-            reason_text = text_font.render("You destroyed the environment!", True, BLACK)
+            reason_text = text_font.render("YOU DESTROYED THE ENVIRONMENT!", True, BLACK)
         else:
-            reason_text = text_font.render("You lost all social connections!", True, BLACK)
+            reason_text = text_font.render("YOU LOST ALL SOCIAL CONNECTIONS!", True, BLACK)
             
-        screen.blit(reason_text, (SCREEN_WIDTH // 2 - reason_text.get_width() // 2, 320))
+        screen.blit(reason_text, (SCREEN_WIDTH // 2 - reason_text.get_width() // 2, 330))
         
-        restart_text = text_font.render("Press R to restart", True, DARK_GREEN)
-        screen.blit(restart_text, (SCREEN_WIDTH // 2 - restart_text.get_width() // 2, 380))
+        restart_text = text_font.render("PRESS R TO RESTART", True, DARK_GREEN)
+        screen.blit(restart_text, (SCREEN_WIDTH // 2 - restart_text.get_width() // 2, 400))
     
     def draw_win_screen(self):
         overlay = pygame.Surface((SCREEN_WIDTH, SCREEN_HEIGHT), pygame.SRCALPHA)
         overlay.fill((0, 0, 0, 200))
         screen.blit(overlay, (0, 0))
         
-        win_panel = pygame.Rect(150, 200, 600, 350)
-        pygame.draw.rect(screen, WHITE, win_panel, 0, 20)
-        pygame.draw.rect(screen, GREEN, win_panel, 4, 20)
+        win_panel = pygame.Rect(200, 200, 800, 400)
+        pygame.draw.rect(screen, WHITE, win_panel, 0, 25)
+        pygame.draw.rect(screen, GREEN, win_panel, 5, 25)
         
-        win_text = title_font.render("YOU WON!", True, GREEN)
+        win_text = title_font.render("VICTORY!", True, GREEN)
         screen.blit(win_text, (SCREEN_WIDTH // 2 - win_text.get_width() // 2, 250))
         
-        congrats_text = text_font.render("You successfully managed your farm for 5 years!", True, BLACK)
-        screen.blit(congrats_text, (SCREEN_WIDTH // 2 - congrats_text.get_width() // 2, 320))
+        congrats_text = text_font.render("YOU SUCCESSFULLY MANAGED YOUR FARM FOR 5 YEARS!", True, BLACK)
+        screen.blit(congrats_text, (SCREEN_WIDTH // 2 - congrats_text.get_width() // 2, 330))
         
-        stats_text = text_font.render(f"Final Stats - Economy: {self.economy}, Health: {self.health}, Environment: {self.environment}, Social: {self.social}", True, BLACK)
-        screen.blit(stats_text, (SCREEN_WIDTH // 2 - stats_text.get_width() // 2, 360))
+        stats_text = text_font.render(f"FINAL STATS - ECONOMY: {self.economy}  HEALTH: {self.health}  ENVIRONMENT: {self.environment}  SOCIAL: {self.social}", True, BLACK)
+        screen.blit(stats_text, (SCREEN_WIDTH // 2 - stats_text.get_width() // 2, 380))
         
-        restart_text = text_font.render("Press R to restart", True, DARK_GREEN)
-        screen.blit(restart_text, (SCREEN_WIDTH // 2 - restart_text.get_width() // 2, 410))
+        restart_text = text_font.render("PRESS R TO RESTART", True, DARK_GREEN)
+        screen.blit(restart_text, (SCREEN_WIDTH // 2 - restart_text.get_width() // 2, 440))
     
     def wrap_text(self, text, font, max_width):
         words = text.split(' ')
